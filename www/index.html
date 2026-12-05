@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0f172a" />
+<title>Mission Control — 4AM–10PM Life, AFSB & Exam Tracker</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #131c31;
+    --surface-2: #1b2640;
+    --border: #263554;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-dark: #0284c7;
+    --green: #22c55e;
+    --green-bg: rgba(34, 197, 94, 0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.14);
+    --purple: #a855f7;
+    --purple-bg: rgba(168, 85, 247, 0.14);
+    --teal: #14b8a6;
+    --teal-bg: rgba(20, 184, 166, 0.14);
+    --pink: #ec4899;
+    --pink-bg: rgba(236, 72, 153, 0.14);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 84px;
+    line-height: 1.4;
+  }
+  /* Sticky Top Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(11, 17, 32, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.4px;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .date-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px 6px;
+  }
+  .date-nav button {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .date-nav span {
+    font-size: 0.82rem;
+    font-weight: 600;
+    min-width: 92px;
+    text-align: center;
+  }
+  .telemetry {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .tele-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  .tele-val {
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+  .tele-lbl {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 98px;
+    z-index: 35;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 11px 4px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    background: rgba(56, 189, 248, 0.06);
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Cards & Buttons */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    background: var(--primary);
+    color: #08101e;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .btn-sm { padding: 5px 9px; font-size: 0.75rem; }
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-green { background: var(--green); color: #052e16; }
+  .btn-amber { background: var(--amber); color: #271700; }
+  .btn-red { background: var(--red); color: #fff; }
+
+  /* Inputs */
+  input, select, textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  /* Badges */
+  .badge {
+    font-size: 0.66rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .b-AFSB { background: var(--green-bg); color: var(--green); }
+  .b-EXAM { background: var(--amber-bg); color: var(--amber); }
+  .b-CHORES { background: var(--pink-bg); color: var(--pink); }
+  .b-LAB { background: rgba(56, 189, 248, 0.14); color: var(--primary); }
+  .b-OTHERS { background: var(--purple-bg); color: var(--purple); }
+
+  /* Task Item */
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+  }
+  .task-item.done { opacity: 0.62; }
+  .task-item.done .task-title { text-decoration: line-through; color: var(--muted); }
+  .task-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    flex: 1;
+    cursor: pointer;
+  }
+  .chk {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-weight: 900;
+    font-size: 0.8rem;
+  }
+  .task-item.done .chk {
+    background: var(--green);
+    border-color: var(--green);
+    color: #052e16;
+  }
+  .task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 3px;
+  }
+  .task-time {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .task-title {
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .task-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--primary); }
+
+  /* Steppers */
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stepper button {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .stepper span {
+    min-width: 36px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+
+  /* Progress Bar */
+  .prog-wrap {
+    background: var(--bg);
+    height: 8px;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .prog-fill {
+    height: 100%;
+    background: var(--primary);
+    transition: width 0.25s ease;
+  }
+
+  /* Timer Box */
+  .timer-display {
+    font-size: 2.3rem;
+    font-weight: 900;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+    margin: 10px 0;
+    color: var(--primary);
+  }
+
+  /* Heatmap */
+  .heatmap {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .hm-cell {
+    aspect-ratio: 1;
+    border-radius: 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    cursor: pointer;
+  }
+  .hm-high { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .hm-mid { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); }
+  .hm-low { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+
+  /* Sticky Bottom Bar */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(19, 28, 49, 0.97);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    z-index: 45;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 60;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .modal h3 { margin: 0 0 10px 0; font-size: 1.05rem; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    padding: 5px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pill.active { background: var(--primary); color: #08101e; border-color: var(--primary); }
+  pre.report-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 0.76rem;
+    white-space: pre-wrap;
+    color: #cbd5e1;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+
+  /* Mission Control 2.0 — minimal responsive design system */
+  :root {
+    color-scheme: dark;
+    --bg: #111827;
+    --surface: #1b2535;
+    --surface-2: #222f42;
+    --border: #344256;
+    --text: #f3f5f8;
+    --muted: #a2adbd;
+    --primary: #8bb7ed;
+    --primary-dark: #6e9fdc;
+    --green: #69b995;
+    --green-bg: rgba(105,185,149,.14);
+    --amber: #d6ad69;
+    --amber-bg: rgba(214,173,105,.15);
+    --red: #df8585;
+    --red-bg: rgba(223,133,133,.14);
+    --purple: #b4a1d9;
+    --purple-bg: rgba(180,161,217,.14);
+    --teal: #78bdb6;
+    --teal-bg: rgba(120,189,182,.14);
+    --pink: #d69bb4;
+    --pink-bg: rgba(214,155,180,.14);
+    --shadow: 0 12px 32px rgba(0,0,0,.12);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-2: #f0f3f8;
+    --border: #e1e6ef;
+    --text: #1f2937;
+    --muted: #667085;
+    --primary: #426f9f;
+    --primary-dark: #315c89;
+    --green: #267a58;
+    --green-bg: #e7f4ed;
+    --amber: #93651e;
+    --amber-bg: #fbf2df;
+    --red: #b64b4b;
+    --red-bg: #faeaea;
+    --purple: #7455a4;
+    --purple-bg: #f0eafa;
+    --teal: #287f78;
+    --teal-bg: #e5f3f1;
+    --pink: #a64f78;
+    --pink-bg: #f8eaf1;
+    --shadow: 0 10px 28px rgba(26,42,66,.06);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.55;
+    padding-bottom: 94px;
+    transition: background .2s ease, color .2s ease;
+  }
+  button, input, select, textarea { font: inherit; }
+  button { touch-action: manipulation; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent);
+    outline-offset: 2px;
+  }
+  header {
+    padding: 14px max(16px, calc((100vw - 920px)/2));
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+  }
+  .header-top { min-height: 42px; }
+  .brand {
+    color: var(--text);
+    font-size: .96rem;
+    letter-spacing: .08em;
+    gap: 9px;
+  }
+  .brand::first-letter { color: var(--primary); }
+  .header-actions { display:flex; align-items:center; gap:8px; }
+  .theme-toggle {
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: .76rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .date-nav {
+    background: var(--surface);
+    border-color: var(--border);
+    border-radius: 999px;
+    padding: 2px 5px;
+  }
+  .date-nav button {
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 50%;
+    color: var(--text);
+  }
+  .date-nav button:hover { background: var(--surface-2); }
+  .date-nav span { font-size: .76rem; min-width: 86px; }
+  .telemetry { gap: 10px; margin-top: 13px; }
+  .tele-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 12px;
+    box-shadow: var(--shadow);
+  }
+  .tele-val { font-size: 1.18rem; color: var(--text) !important; }
+  .tele-lbl { font-size: .65rem; letter-spacing: .09em; font-weight: 700; }
+  .tabs {
+    top: 0;
+    z-index: 35;
+    display:flex;
+    justify-content:center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+  }
+  .tab-btn {
+    max-width: 230px;
+    flex: 1 1 0;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 10px 8px;
+    color: var(--muted);
+    font-size: .77rem;
+    font-weight: 650;
+  }
+  .tab-btn.active {
+    color: var(--text);
+    border-color: var(--border);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 12%, transparent);
+  }
+  .container { max-width: 920px; padding: 22px 18px 30px; }
+  .page-intro { padding: 12px 2px 19px; }
+  .page-intro .eyebrow {
+    color: var(--primary);
+    font-size: .67rem;
+    font-weight: 750;
+    letter-spacing: .14em;
+    margin-bottom: 5px;
+  }
+  .page-intro h1 {
+    margin: 0;
+    color: var(--text);
+    font-size: clamp(1.65rem, 5vw, 2.25rem);
+    line-height: 1.15;
+    letter-spacing: -.045em;
+    font-weight: 750;
+  }
+  .page-intro p { margin: 7px 0 0; color: var(--muted); font-size: .9rem; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 18px;
+    margin-bottom: 15px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    color: var(--text);
+    font-size: .96rem;
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .task-composer { border-top: 3px solid var(--primary); }
+  input, select, textarea {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: .86rem;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
+  .grid-2, .grid-3 { gap: 10px; }
+  .btn {
+    min-height: 44px;
+    border-radius: 10px;
+    padding: 10px 15px;
+    background: var(--primary);
+    color: #102033;
+    font-size: .84rem;
+    font-weight: 700;
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .btn:hover { filter: brightness(1.04); transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-green { background: var(--green); color: #09281d; }
+  .btn-amber { background: var(--amber); color: #34230b; }
+  .btn-red { background: var(--red); color: #fff; }
+  .badge { border-radius: 999px; padding: 4px 8px; font-size: .65rem; letter-spacing: .04em; }
+  .task-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 13px;
+    margin-bottom: 9px;
+    align-items: center;
+    box-shadow: 0 3px 12px rgba(0,0,0,.035);
+  }
+  .task-item.done { opacity: .68; }
+  .task-left { align-items: center; gap: 12px; min-width: 0; }
+  .chk { width: 23px; height: 23px; border-radius: 8px; border-color: var(--primary); }
+  .task-time { font-size: .75rem; }
+  .task-title { font-size: .91rem; line-height: 1.4; }
+  .task-actions { gap: 6px; }
+  .icon-btn {
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    color: var(--muted);
+    border-color: var(--border);
+  }
+  .stat-row { padding: 13px 0; border-color: var(--border); gap: 12px; }
+  .stepper { gap: 9px; }
+  .stepper button {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border-color: var(--border);
+    color: var(--text);
+    font-size: 1rem;
+  }
+  .stepper span { min-width: 42px; font-size: .95rem; }
+  .prog-wrap { height: 9px; border-radius: 999px; background: var(--surface-2); }
+  .prog-fill { border-radius: inherit; background: var(--primary); }
+  .timer-display { font-size: clamp(3rem, 12vw, 4.4rem); color: var(--text); letter-spacing: -.04em; margin: 18px 0; }
+  .pill {
+    min-height: 36px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  .pill.active { background: var(--primary); color: #102033; border-color: var(--primary); }
+  .heatmap { gap: 7px; }
+  .hm-cell {
+    border-radius: 10px;
+    background: var(--surface-2);
+    border-color: var(--border);
+    min-height: 44px;
+    color: var(--text);
+  }
+  .bottom-bar {
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
+    border-top: 1px solid var(--border);
+    padding: 12px max(16px, calc((100vw - 920px)/2));
+    backdrop-filter: blur(14px);
+    box-shadow: 0 -8px 24px rgba(0,0,0,.06);
+  }
+  .bottom-bar > div { font-size: .78rem !important; }
+  .modal-backdrop { background: rgba(15,23,42,.55); backdrop-filter: blur(5px); }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 24px 70px rgba(0,0,0,.22);
+    padding: 20px;
+  }
+  .modal h3 { font-size: 1.1rem; }
+  .field label { font-size: .79rem; }
+  pre.report-box {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: .78rem;
+    line-height: 1.6;
+  }
+  :root[data-theme="light"] .task-item.done .chk { color: #fff; }
+  :root[data-theme="light"] .btn-green { color: #fff; }
+  :root[data-theme="light"] .btn-amber { color: #2e210c; }
+  @media (min-width: 760px) {
+    .container { padding-top: 28px; }
+    .view.active { animation: viewFade .2s ease; }
+    @keyframes viewFade { from { opacity: .7; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  }
+  @media (max-width: 600px) {
+    header { padding: 10px 12px; }
+    .brand { font-size: .82rem; letter-spacing: .045em; }
+    .header-actions { gap: 5px; }
+    .theme-toggle { min-height: 36px; padding: 0 9px; font-size: .7rem; }
+    .date-nav { gap: 0; }
+    .date-nav button { min-width: 28px; min-height: 32px; padding: 3px 5px; }
+    .date-nav span { min-width: 68px; font-size: .7rem; }
+    .telemetry { gap: 7px; }
+    .tele-card { padding: 9px 6px; border-radius: 12px; }
+    .tele-val { font-size: 1.05rem; }
+    .tele-lbl { font-size: .58rem; letter-spacing: .04em; }
+    .tabs { padding: 7px 6px; gap: 3px; }
+    .tab-btn { padding: 9px 3px; font-size: .66rem; line-height: 1.25; }
+    .container { padding: 16px 12px 25px; }
+    .page-intro { padding: 9px 2px 15px; }
+    .page-intro p { font-size: .82rem; }
+    .card { padding: 14px; border-radius: 15px; }
+    .card-title { font-size: .88rem; align-items: flex-start; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .grid-3 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .task-composer .grid-2 { grid-template-columns: 1fr; }
+    .task-composer .grid-3 { grid-template-columns: 1fr; }
+    .task-item { padding: 11px; gap: 6px; }
+    .task-title { font-size: .84rem; }
+    .task-actions { flex-direction: column; }
+    .bottom-bar { padding: 9px 12px; gap: 8px; }
+    .bottom-bar > div { font-size: .68rem !important; }
+    .bottom-bar .btn { min-height: 40px; padding: 8px 10px; font-size: .72rem; white-space: nowrap; }
+    .stat-row > div:first-child { min-width: 0; }
+    .stat-row > div:first-child > div:first-child { font-size: .82rem !important; }
+    .stat-row > div:first-child > div:last-child { font-size: .69rem !important; }
+    .stepper { gap: 5px; }
+    .stepper button { width: 35px; height: 35px; }
+    .heatmap { gap: 5px; }
+    .hm-cell { min-height: 38px; font-size: .66rem; }
+  }
+  @media (max-width: 360px) {
+    .brand { font-size: .74rem; }
+    .brand span { display:none; }
+    .theme-toggle { padding: 0 7px; font-size: .66rem; }
+    .date-nav span { min-width: 58px; }
+    .tele-lbl { font-size: .54rem; }
+    .tab-btn { font-size: .61rem; }
+    .bottom-bar > div { max-width: 44%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">⚡ MISSION CONTROL <span style="font-size:0.68rem;color:var(--muted);font-weight:600;">4AM–10PM</span></div>
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" type="button" onclick="toggleTheme()" aria-label="Switch colour theme">☀ Light</button>
+      <div class="date-nav">
+      <button onclick="shiftDate(-1)" aria-label="Previous day">‹</button>
+      <span id="currentDateLabel">Today</span>
+      <button onclick="shiftDate(1)" aria-label="Next day">›</button>
+      </div>
+    </div>
+  </div>
+  <div class="telemetry">
+    <div class="tele-card">
+      <div class="tele-val" id="teleCompletion" style="color:var(--green)">0%</div>
+      <div class="tele-lbl">Day Score</div>
+    </div>
+    <div class="tele-card">
+      <div class="tele-val" id="teleStreak" style="color:var(--amber)">0d</div>
+      <div class="tele-lbl">Streak</div>
+    </div>
+    <div class="tele-card" onclick="editTargetDate()" style="cursor:pointer;">
+      <div class="tele-val" id="teleCountdown" style="color:var(--primary)">Set Goal</div>
+      <div class="tele-lbl" id="teleGoalName">Tap to Set Date</div>
+    </div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('routine', this)">1. Routine</button>
+  <button class="tab-btn" onclick="switchTab('afsb', this)">2. AFSB & Mocks</button>
+  <button class="tab-btn" onclick="switchTab('timers', this)">3. Drills</button>
+  <button class="tab-btn" onclick="switchTab('monthly', this)">4. Reports</button>
+</div>
+
+<div class="container">
+
+  <!-- TAB 1: DAILY ROUTINE (4 AM - 10 PM) -->
+  <div id="view-routine" class="view active">
+    <section class="page-intro">
+      <div class="eyebrow">YOUR DAY, WITH INTENTION</div>
+      <h1>Make today count.</h1>
+      <p>A clear plan. Consistent action. Measurable progress.</p>
+    </section>
+    <div class="card task-composer">
+      <div class="card-title">
+        <span>➕ Add New Task</span>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--amber);cursor:pointer;">
+          <input type="checkbox" id="weekendToggle" style="width:auto;" onchange="toggleWeekendMode()" />
+          Weekend Heavy-Lift Mode
+        </label>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="text" id="newTaskTitle" placeholder="Task (e.g. Kolam, Cleaning, Mock Interview, Quant)..." />
+        <input type="text" id="newTaskTime" placeholder="Time (e.g. 04:30 AM)" />
+      </div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <select id="newTaskShift">
+          <option value="1">Shift 1 (4:00–8:30 AM)</option>
+          <option value="2">Shift 2 (9:00–5:00 Lab)</option>
+          <option value="3">Shift 3 (5:00–8:30 PM)</option>
+          <option value="4">Shift 4 (8:30–10:00 PM)</option>
+        </select>
+        <select id="newTaskCat">
+          <option value="AFSB">AFSB Prep</option>
+          <option value="EXAM">Govt Exam</option>
+          <option value="CHORES">House Chores</option>
+          <option value="LAB">9–5 Lab Work</option>
+          <option value="OTHERS">Others / Growth</option>
+        </select>
+        <select id="newTaskScope">
+          <option value="everyday">Everyday Template</option>
+          <option value="today">Today Only</option>
+        </select>
+      </div>
+      <button class="btn" style="width:100%;" onclick="addTask()">+ Add Task to Schedule</button>
+    </div>
+
+    <div id="shiftsContainer"></div>
+  </div>
+
+  <!-- TAB 2: AFSB, MOCK TESTS & OTHERS -->
+  <div id="view-afsb" class="view">
+    <!-- Mock Test Marks & Remarks Tracker -->
+    <div class="card">
+      <div class="card-title">
+        <span>📝 Govt Exam Mock Test Log (Marks & Remarks)</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="text" id="mockName" placeholder="Exam / Mock (e.g. SSC CGL Mock #4)" />
+        <input type="date" id="mockDate" />
+      </div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <input type="number" step="0.25" id="mockScored" placeholder="Marks Scored" />
+        <input type="number" step="1" id="mockMax" placeholder="Max Marks (e.g. 200)" />
+        <input type="text" id="mockWeak" placeholder="Weak Topic (e.g. Trig)" />
+      </div>
+      <textarea id="mockRemarks" rows="2" placeholder="Remarks / Error Analysis (e.g. silly mistakes in DI, accuracy 84%, revise time & work)..." style="margin-bottom:8px;"></textarea>
+      <button class="btn btn-amber" style="width:100%;" onclick="saveMockTest()">+ Save Mock Score & Remarks</button>
+
+      <div id="mockSummaryBanner" style="margin-top:10px;font-size:0.78rem;color:var(--muted);"></div>
+      <div id="mockList" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- AFSB Physical Strength & Interview Readiness -->
+    <div class="card">
+      <div class="card-title"><span>🎖️ AFSB Physical Strength & Interview Log (Today)</span></div>
+      <div class="stat-row">
+        <div>
+          <div style="font-weight:700;font-size:0.86rem;">🏃 Running Distance (km)</div>
+          <div style="font-size:0.72rem;color:var(--muted);" id="cumRun">Month Total: 0 km</div>
+        </div>
+        <div class="stepper">
+          <button onclick="adjMetric('runKm', -0.5)">−</button>
+          <span id="val-runKm">0</span>
+          <button onclick="adjMetric('runKm', 0.5)">+</button>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div>
+          <div style="font-weight:700;font-size:0.86rem;">💪 Push-Ups / Core Reps</div>
+          <div style="font-size:0.72rem;color:var(--muted);" id="cumPushups">Month Total: 0</div>
+        </div>
+        <div class="stepper">
+          <button onclick="adjMetric('pushups', -5)">−</button>
+          <span id="val-pushups">0</span>
+          <button onclick="adjMetric('pushups', 5)">+</button>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div>
+          <div style="font-weight:700;font-size:0.86rem;">🏋️ Pull-Ups / Chin-Ups / Strength Sets</div>
+          <div style="font-size:0.72rem;color:var(--muted);" id="cumStrength">Month Total: 0</div>
+        </div>
+        <div class="stepper">
+          <button onclick="adjMetric('strengthSets', -1)">−</button>
+          <span id="val-strengthSets">0</span>
+          <button onclick="adjMetric('strengthSets', 1)">+</button>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div>
+          <div style="font-weight:700;font-size:0.86rem;">🎙️ AFSB Interview / PIQ Q&A Drills</div>
+          <div style="font-size:0.72rem;color:var(--muted);" id="cumInterview">Month Total: 0 sessions</div>
+        </div>
+        <div class="stepper">
+          <button onclick="adjMetric('interviewDrills', -1)">−</button>
+          <span id="val-interviewDrills">0</span>
+          <button onclick="adjMetric('interviewDrills', 1)">+</button>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div>
+          <div style="font-weight:700;font-size:0.86rem;">🧠 Psych Set (TAT / WAT / SRT)</div>
+          <div style="font-size:0.72rem;color:var(--muted);" id="cumPsych">Month Total: 0 sets</div>
+        </div>
+        <div class="stepper">
+          <button onclick="adjMetric('psychSets', -1)">−</button>
+          <span id="val-psychSets">0</span>
+          <button onclick="adjMetric('psychSets', 1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interview & Others / Personal Projects Tracker -->
+    <div class="card">
+      <div class="card-title"><span>🌱 "Working on Others" & Interview Notes</span></div>
+      <div class="field">
+        <label>AFSB Interview / PIQ Self-Reflection & Current Affairs Notes</label>
+        <textarea id="interviewNotes" rows="2" placeholder="Rapid-fire Qs practiced, bio-data points, defence news..." onchange="saveNotes()"></textarea>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Other Life Goals / Side Projects / Skill Building Progress</label>
+        <textarea id="othersNotes" rows="2" placeholder="Coding tools, financial targets, personal habits, reading..." onchange="saveNotes()"></textarea>
+      </div>
+    </div>
+
+    <!-- Govt Exam Syllabus Coverage -->
+    <div class="card">
+      <div class="card-title"><span>📚 Govt Exam Syllabus Mastery</span></div>
+      <div id="syllabusContainer"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: TIMERS & DRILLS -->
+  <div id="view-timers" class="view">
+    <div class="card">
+      <div class="card-title"><span>⏱️ Timestamp-Accurate Drill & Study Timer</span></div>
+      <div class="pill-row" style="margin-bottom:10px;">
+        <button class="pill active" onclick="setTimerPreset(15, 'WAT Word (15s Auto-Loop)', true, this)">WAT 15s Loop</button>
+        <button class="pill" onclick="setTimerPreset(30, 'SRT Situation (30s)', true, this)">SRT 30s Loop</button>
+        <button class="pill" onclick="setTimerPreset(120, 'Interview Rapid-Fire Answer (2m)', false, this)">Interview 2m</button>
+        <button class="pill" onclick="setTimerPreset(180, 'Lecturette Speech (3m)', false, this)">Lecturette 3m</button>
+        <button class="pill" onclick="setTimerPreset(270, 'TAT Story (30s View + 4m Write)', false, this)">TAT 4m 30s</button>
+        <button class="pill" onclick="setTimerPreset(3000, 'Exam Deep Study Block (50m)', false, this)">Study 50m</button>
+      </div>
+      <div style="text-align:center;font-size:0.82rem;color:var(--muted);" id="timerModeLabel">WAT Word (15s Auto-Loop)</div>
+      <div class="timer-display" id="timerDisplay">00:15</div>
+      <div style="text-align:center;font-size:0.78rem;color:var(--amber);margin-bottom:10px;" id="timerCycleCount">Slides / Cycles Completed: 0</div>
+      <div class="grid-3">
+        <button class="btn btn-green" onclick="startTimer()">Start</button>
+        <button class="btn btn-amber" onclick="pauseTimer()">Pause</button>
+        <button class="btn btn-outline" onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>💾 Offline Data Backup & Restore</span></div>
+      <p style="font-size:0.78rem;color:var(--muted);margin-top:0;">All logs stay 100% offline on your device. Export a JSON backup periodically or when moving to a new phone.</p>
+      <div class="grid-2">
+        <button class="btn btn-outline" onclick="exportJSON()">⬇️ Export JSON Backup</button>
+        <label class="btn btn-outline" style="text-align:center;cursor:pointer;">
+          ⬆️ Restore JSON
+          <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: END-OF-MONTH & DAILY REPORTS -->
+  <div id="view-monthly" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>📊 End-of-Month Performance Report</span>
+        <input type="month" id="reportMonthPicker" style="width:auto;padding:4px 8px;" onchange="renderMonthlyReport()" />
+      </div>
+      <div id="monthlyStatsGrid" class="grid-3" style="margin-bottom:10px;"></div>
+      <div id="monthlyBreakdown" style="font-size:0.8rem;"></div>
+
+      <div style="margin-top:12px;">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--muted);">Monthly Consistency Heatmap (Tap any day to inspect)</div>
+        <div class="heatmap" id="monthHeatmap"></div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:4px;">Exportable Monthly Dossier</div>
+        <pre class="report-box" id="monthlyTextReport"></pre>
+        <div class="grid-2" style="margin-top:8px;">
+          <button class="btn btn-outline" onclick="copyText('monthlyTextReport')">📋 Copy Report</button>
+          <button class="btn" onclick="downloadMonthlyTxt()">⬇️ Download .TXT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Sticky Bottom Bar -->
+<div class="bottom-bar">
+  <div style="font-size:0.76rem;color:var(--muted);">
+    Chores & Day Check-In: <strong id="bottomChoresStatus" style="color:var(--pink);">0/0 Done</strong>
+  </div>
+  <button class="btn btn-green" onclick="openDailyReportModal()">📋 End-of-Day Report</button>
+</div>
+
+<!-- EDIT TASK MODAL -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h3>✏️ Edit Task</h3>
+    <input type="hidden" id="editTaskId" />
+    <div class="field">
+      <label>Task Title</label>
+      <input type="text" id="editTaskTitle" />
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Time Slot</label>
+        <input type="text" id="editTaskTime" placeholder="e.g. 06:30 AM" />
+      </div>
+      <div class="field">
+        <label>Shift</label>
+        <select id="editTaskShift">
+          <option value="1">Shift 1 (4:00–8:30 AM)</option>
+          <option value="2">Shift 2 (9:00–5:00 Lab)</option>
+          <option value="3">Shift 3 (5:00–8:30 PM)</option>
+          <option value="4">Shift 4 (8:30–10:00 PM)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Category Pillar</label>
+      <select id="editTaskCat">
+        <option value="AFSB">AFSB Prep</option>
+        <option value="EXAM">Govt Exam</option>
+        <option value="CHORES">House Chores (Cleaning, Kolam, etc.)</option>
+        <option value="LAB">9–5 Lab Work</option>
+        <option value="OTHERS">Others / Personal Growth</option>
+      </select>
+    </div>
+    <div class="field">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--amber);">
+        <input type="checkbox" id="editSyncTemplate" style="width:auto;" checked />
+        Also update Everyday Template (applies to future days)
+      </label>
+    </div>
+    <div class="grid-2" style="margin-top:12px;">
+      <button class="btn btn-outline" onclick="closeModal('editModal')">Cancel</button>
+      <button class="btn" onclick="saveTaskEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- END-OF-DAY EQUALISATION REPORT MODAL -->
+<div class="modal-backdrop" id="dailyReportModal">
+  <div class="modal">
+    <h3>🌙 End-of-Day Equalisation Report (10:00 PM)</h3>
+    <div id="dailySummaryStats" style="font-size:0.82rem;margin-bottom:10px;"></div>
+    <div class="field">
+      <label>Discipline & Energy Rating (1 to 5)</label>
+      <div class="pill-row" id="ratingPills">
+        <button class="pill" onclick="setDayRating(1)">1 - Low</button>
+        <button class="pill" onclick="setDayRating(2)">2 - Fair</button>
+        <button class="pill" onclick="setDayRating(3)">3 - Solid</button>
+        <button class="pill" onclick="setDayRating(4)">4 - Strong</button>
+        <button class="pill" onclick="setDayRating(5)">5 - Officer Standard</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>End-of-Day Debrief / What to Improve Tomorrow</label>
+      <textarea id="dayReviewNote" rows="2" placeholder="e.g. Woke up at 4 AM sharp, finished Kolam & cleaning on time, revise Quant geometry tomorrow..."></textarea>
+    </div>
+    <pre class="report-box" id="dailyTextReport"></pre>
+    <div class="grid-3" style="margin-top:10px;">
+      <button class="btn btn-outline" onclick="closeModal('dailyReportModal')">Close</button>
+      <button class="btn btn-outline" onclick="copyText('dailyTextReport')">📋 Copy</button>
+      <button class="btn btn-green" onclick="saveDailyReview()">✅ Save Day</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'mission_control_4am_10pm_v2';
+
+const DEFAULT_TEMPLATE = [
+  { id: 't1', shift: 1, time: '04:00 AM', title: 'Wake Up, Hydrate & Fresh Up', cat: 'OTHERS', weekend: false },
+  { id: 't2', shift: 1, time: '04:20 AM', title: 'AFSB Physical Strength: Run, Push-ups & Core', cat: 'AFSB', weekend: false },
+  { id: 't3', shift: 1, time: '05:30 AM', title: 'Govt Exam Deep Study Block (Peak Focus)', cat: 'EXAM', weekend: false },
+  { id: 't4', shift: 1, time: '07:15 AM', title: 'House Chores: Cleaning & Kolam', cat: 'CHORES', weekend: false },
+  { id: 't5', shift: 1, time: '07:50 AM', title: 'Newspaper / Defence & GK Current Affairs', cat: 'AFSB', weekend: false },
+  { id: 't6', shift: 2, time: '09:00 AM', title: 'Lab Programmer Shift (9:00 AM – 5:00 PM)', cat: 'LAB', weekend: false },
+  { id: 't7', shift: 2, time: '01:15 PM', title: 'Lunch Break Micro-Drill: 15 WAT Words / Vocab', cat: 'AFSB', weekend: false },
+  { id: 't8', shift: 3, time: '05:10 PM', title: 'House Chores: Evening Cleaning & Kitchen Reset', cat: 'CHORES', weekend: false },
+  { id: 't9', shift: 3, time: '05:45 PM', title: 'Govt Exam Practice Set / Mock Error Review', cat: 'EXAM', weekend: false },
+  { id: 't10', shift: 3, time: '07:45 PM', title: 'Working on Others: Side Projects / Personal Skills', cat: 'OTHERS', weekend: false },
+  { id: 't11', shift: 4, time: '08:45 PM', title: 'AFSB Interview Q&A / PIQ / SRT Practice', cat: 'AFSB', weekend: false },
+  { id: 't12', shift: 4, time: '09:35 PM', title: 'Night Reset (Prep 4 AM Gear) & Daily Report', cat: 'CHORES', weekend: false },
+  // Weekend Heavy-Lift extras
+  { id: 'tw1', shift: 1, time: '06:30 AM', title: 'Weekend Full-Length Govt Exam Mock Test', cat: 'EXAM', weekend: true },
+  { id: 'tw2', shift: 3, time: '05:30 PM', title: 'AFSB Mock Interview & Lecturette Recording', cat: 'AFSB', weekend: true },
+  { id: 'tw3', shift: 3, time: '07:00 PM', title: 'Weekend Deep House Cleaning & Weekly Prep', cat: 'CHORES', weekend: true }
+];
+
+const DEFAULT_SYLLABUS = [
+  { name: 'Quantitative Aptitude', pct: 35 },
+  { name: 'Reasoning & General Intelligence', pct: 45 },
+  { name: 'English Comprehension & Vocab', pct: 50 },
+  { name: 'General Awareness & Static GK', pct: 30 }
+];
+
+function getTodayStr() {
+  const d = new Date();
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+}
+
+let state = loadState();
+let selectedDate = getTodayStr();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    template: JSON.parse(JSON.stringify(DEFAULT_TEMPLATE)),
+    days: {},
+    mocks: [],
+    syllabus: JSON.parse(JSON.stringify(DEFAULT_SYLLABUS)),
+    goal: { name: 'AFSB / Exam Target', date: '' }
+  };
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function ensureDay(dateStr) {
+  if (!state.days[dateStr]) {
+    const dObj = new Date(dateStr + 'T00:00:00');
+    const isWknd = (dObj.getDay() === 0 || dObj.getDay() === 6);
+    const tasks = state.template
+      .filter(t => !t.weekend || isWknd)
+      .map(t => ({ ...t, done: false }));
+    state.days[dateStr] = {
+      tasks,
+      weekendMode: isWknd,
+      metrics: { runKm: 0, pushups: 0, strengthSets: 0, interviewDrills: 0, psychSets: 0 },
+      interviewNotes: '',
+      othersNotes: '',
+      rating: 0,
+      reviewNote: ''
+    };
+    saveState();
+  }
+  return state.days[dateStr];
+}
+
+function shiftDate(delta) {
+  const d = new Date(selectedDate + 'T00:00:00');
+  d.setDate(d.getDate() + delta);
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+  selectedDate = local.toISOString().slice(0, 10);
+  renderAll();
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('view-' + tab).classList.add('active');
+  if (tab === 'monthly') renderMonthlyReport();
+  if (tab === 'afsb') renderAfsbAndMocks();
+}
+
+function renderAll() {
+  const day = ensureDay(selectedDate);
+  const today = getTodayStr();
+  document.getElementById('currentDateLabel').textContent = (selectedDate === today) ? `Today (${selectedDate.slice(5)})` : selectedDate;
+  document.getElementById('weekendToggle').checked = !!day.weekendMode;
+
+  // Telemetry
+  const total = day.tasks.length;
+  const done = day.tasks.filter(t => t.done).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('teleCompletion').textContent = pct + '%';
+  document.getElementById('teleCompletion').style.color = pct >= 80 ? 'var(--green)' : (pct >= 50 ? 'var(--amber)' : 'var(--primary)');
+
+  // Chores status bottom bar
+  const chores = day.tasks.filter(t => t.cat === 'CHORES');
+  const choresDone = chores.filter(t => t.done).length;
+  document.getElementById('bottomChoresStatus').textContent = `${choresDone}/${chores.length} Done`;
+
+  // Streak
+  let streak = 0;
+  let checkD = new Date(today + 'T00:00:00');
+  while (true) {
+    const ds = checkD.toISOString().slice(0, 10);
+    const rec = state.days[ds];
+    if (rec && rec.tasks.length && (rec.tasks.filter(x => x.done).length / rec.tasks.length) >= 0.6) {
+      streak++;
+      checkD.setDate(checkD.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  document.getElementById('teleStreak').textContent = streak + 'd';
+
+  // Goal countdown
+  if (state.goal && state.goal.date) {
+    const diff = Math.ceil((new Date(state.goal.date + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
+    document.getElementById('teleCountdown').textContent = diff >= 0 ? `T-${diff}d` : 'Done';
+    document.getElementById('teleGoalName').textContent = state.goal.name;
+  }
+
+  renderShifts(day);
+  renderAfsbAndMocks();
+}
+
+function editTargetDate() {
+  const name = prompt('Enter Target Name (e.g. AFSB Mysore / SSC CGL):', state.goal.name || 'AFSB / Exam Target');
+  if (name === null) return;
+  const dt = prompt('Enter Target Date (YYYY-MM-DD):', state.goal.date || getTodayStr());
+  if (dt === null) return;
+  state.goal = { name: name.trim() || 'Target', date: dt.trim() };
+  saveState();
+  renderAll();
+}
+
+function toggleWeekendMode() {
+  const day = ensureDay(selectedDate);
+  day.weekendMode = document.getElementById('weekendToggle').checked;
+  if (day.weekendMode) {
+    state.template.filter(t => t.weekend).forEach(wt => {
+      if (!day.tasks.some(x => x.id === wt.id)) {
+        day.tasks.push({ ...wt, done: false });
+      }
+    });
+  } else {
+    day.tasks = day.tasks.filter(t => !t.weekend);
+  }
+  saveState();
+  renderAll();
+}
+
+const SHIFT_META = {
+  1: { name: 'Shift 1: Early Command & Chores', window: '4:00 AM – 8:30 AM' },
+  2: { name: 'Shift 2: Lab Programmer & Lunch Drill', window: '9:00 AM – 5:00 PM' },
+  3: { name: 'Shift 3: Post-Lab Chores, Exam & Growth', window: '5:00 PM – 8:30 PM' },
+  4: { name: 'Shift 4: AFSB Interview, Psych & Reset', window: '8:30 PM – 10:00 PM' }
+};
+
+function renderShifts(day) {
+  const container = document.getElementById('shiftsContainer');
+  container.innerHTML = '';
+  [1, 2, 3, 4].forEach(sNum => {
+    const sTasks = day.tasks.filter(t => Number(t.shift) === sNum);
+    const sDone = sTasks.filter(t => t.done).length;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-title">
+        <span>${SHIFT_META[sNum].name}</span>
+        <span style="font-size:0.74rem;color:var(--primary);">${SHIFT_META[sNum].window} (${sDone}/${sTasks.length})</span>
+      </div>
+    `;
+    if (!sTasks.length) {
+      card.innerHTML += `<div style="font-size:0.78rem;color:var(--muted);">No tasks in this shift yet.</div>`;
+    } else {
+      sTasks.forEach(t => {
+        const row = document.createElement('div');
+        row.className = 'task-item' + (t.done ? ' done' : '');
+        row.innerHTML = `
+          <div class="task-left" onclick="toggleTask('${t.id}')">
+            <div class="chk">${t.done ? '✓' : ''}</div>
+            <div>
+              <div class="task-meta">
+                <span class="badge b-${t.cat}">${t.cat}</span>
+                ${t.time ? `<span class="task-time">${escapeHtml(t.time)}</span>` : ''}
+              </div>
+              <div class="task-title">${escapeHtml(t.title)}</div>
+            </div>
+          </div>
+          <div class="task-actions">
+            <button class="icon-btn" title="Move Up" onclick="moveTask('${t.id}', -1)">↑</button>
+            <button class="icon-btn" title="Move Down" onclick="moveTask('${t.id}', 1)">↓</button>
+            <button class="icon-btn" title="Edit Task" onclick="openEditTask('${t.id}')">✎</button>
+            <button class="icon-btn" title="Delete Task" onclick="deleteTask('${t.id}')">✕</button>
+          </div>
+        `;
+        card.appendChild(row);
+      });
+    }
+    container.appendChild(card);
+  });
+}
+
+function addTask() {
+  const title = document.getElementById('newTaskTitle').value.trim();
+  if (!title) return alert('Please enter a task title.');
+  const time = document.getElementById('newTaskTime').value.trim();
+  const shift = Number(document.getElementById('newTaskShift').value);
+  const cat = document.getElementById('newTaskCat').value;
+  const scope = document.getElementById('newTaskScope').value;
+
+  const newObj = {
+    id: 'task_' + Date.now(),
+    shift,
+    time,
+    title,
+    cat,
+    weekend: false
+  };
+
+  const day = ensureDay(selectedDate);
+  day.tasks.push({ ...newObj, done: false });
+
+  if (scope === 'everyday') {
+    state.template.push({ ...newObj });
+  }
+  saveState();
+  document.getElementById('newTaskTitle').value = '';
+  document.getElementById('newTaskTime').value = '';
+  renderAll();
+}
+
+function toggleTask(id) {
+  const day = ensureDay(selectedDate);
+  const t = day.tasks.find(x => x.id === id);
+  if (t) {
+    t.done = !t.done;
+    saveState();
+    renderAll();
+  }
+}
+
+function moveTask(id, dir) {
+  const day = ensureDay(selectedDate);
+  const idx = day.tasks.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const targetIdx = idx + dir;
+  if (targetIdx < 0 || targetIdx >= day.tasks.length) return;
+  const temp = day.tasks[idx];
+  day.tasks[idx] = day.tasks[targetIdx];
+  day.tasks[targetIdx] = temp;
+  saveState();
+  renderAll();
+}
+
+function deleteTask(id) {
+  const day = ensureDay(selectedDate);
+  day.tasks = day.tasks.filter(x => x.id !== id);
+  if (state.template.some(x => x.id === id)) {
+    if (confirm('Also remove this task from your Everyday Template for future days?')) {
+      state.template = state.template.filter(x => x.id !== id);
+    }
+  }
+  saveState();
+  renderAll();
+}
+
+function openEditTask(id) {
+  const day = ensureDay(selectedDate);
+  const t = day.tasks.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('editTaskId').value = t.id;
+  document.getElementById('editTaskTitle').value = t.title;
+  document.getElementById('editTaskTime').value = t.time || '';
+  document.getElementById('editTaskShift').value = String(t.shift);
+  document.getElementById('editTaskCat').value = t.cat;
+  document.getElementById('editSyncTemplate').checked = state.template.some(x => x.id === id);
+  document.getElementById('editModal').classList.add('open');
+}
+
+function saveTaskEdit() {
+  const id = document.getElementById('editTaskId').value;
+  const title = document.getElementById('editTaskTitle').value.trim();
+  if (!title) return alert('Title cannot be empty.');
+  const time = document.getElementById('editTaskTime').value.trim();
+  const shift = Number(document.getElementById('editTaskShift').value);
+  const cat = document.getElementById('editTaskCat').value;
+  const syncTpl = document.getElementById('editSyncTemplate').checked;
+
+  const day = ensureDay(selectedDate);
+  const t = day.tasks.find(x => x.id === id);
+  if (t) {
+    t.title = title;
+    t.time = time;
+    t.shift = shift;
+    t.cat = cat;
+  }
+
+  if (syncTpl) {
+    const tplIdx = state.template.findIndex(x => x.id === id);
+    if (tplIdx >= 0) {
+      state.template[tplIdx] = { ...state.template[tplIdx], title, time, shift, cat };
+    } else {
+      state.template.push({ id, title, time, shift, cat, weekend: false });
+    }
+  }
+
+  saveState();
+  closeModal('editModal');
+  renderAll();
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+/* AFSB, MOCKS & OTHERS */
+function adjMetric(key, delta) {
+  const day = ensureDay(selectedDate);
+  day.metrics[key] = Math.max(0, Number(((day.metrics[key] || 0) + delta).toFixed(2)));
+  saveState();
+  renderAfsbAndMocks();
+}
+
+function saveNotes() {
+  const day = ensureDay(selectedDate);
+  day.interviewNotes = document.getElementById('interviewNotes').value;
+  day.othersNotes = document.getElementById('othersNotes').value;
+  saveState();
+}
+
+function saveMockTest() {
+  const name = document.getElementById('mockName').value.trim();
+  const date = document.getElementById('mockDate').value || selectedDate;
+  const scored = parseFloat(document.getElementById('mockScored').value);
+  const max = parseFloat(document.getElementById('mockMax').value);
+  const weak = document.getElementById('mockWeak').value.trim();
+  const remarks = document.getElementById('mockRemarks').value.trim();
+
+  if (!name || isNaN(scored) || isNaN(max) || max <= 0) {
+    return alert('Please enter Exam/Mock Name, Marks Scored, and Max Marks.');
+  }
+
+  const pct = Number(((scored / max) * 100).toFixed(1));
+  state.mocks.unshift({
+    id: 'mock_' + Date.now(),
+    name,
+    date,
+    scored,
+    max,
+    pct,
+    weak,
+    remarks
+  });
+  saveState();
+
+  document.getElementById('mockName').value = '';
+  document.getElementById('mockScored').value = '';
+  document.getElementById('mockWeak').value = '';
+  document.getElementById('mockRemarks').value = '';
+  renderAfsbAndMocks();
+}
+
+function deleteMock(id) {
+  if (!confirm('Delete this mock test record?')) return;
+  state.mocks = state.mocks.filter(m => m.id !== id);
+  saveState();
+  renderAfsbAndMocks();
+}
+
+function adjSyllabus(idx, delta) {
+  state.syllabus[idx].pct = Math.min(100, Math.max(0, state.syllabus[idx].pct + delta));
+  saveState();
+  renderAfsbAndMocks();
+}
+
+function renderAfsbAndMocks() {
+  const day = ensureDay(selectedDate);
+  if (!document.getElementById('mockDate').value) {
+    document.getElementById('mockDate').value = selectedDate;
+  }
+
+  // Day Metrics
+  ['runKm', 'pushups', 'strengthSets', 'interviewDrills', 'psychSets'].forEach(k => {
+    document.getElementById('val-' + k).textContent = day.metrics[k] || 0;
+  });
+
+  // Month cumulative metrics
+  const ym = selectedDate.slice(0, 7);
+  let mRun = 0, mPush = 0, mStr = 0, mInt = 0, mPsy = 0;
+  Object.keys(state.days).filter(d => d.startsWith(ym)).forEach(d => {
+    const m = state.days[d].metrics || {};
+    mRun += (m.runKm || 0);
+    mPush += (m.pushups || 0);
+    mStr += (m.strengthSets || 0);
+    mInt += (m.interviewDrills || 0);
+    mPsy += (m.psychSets || 0);
+  });
+  document.getElementById('cumRun').textContent = `Month Total: ${mRun.toFixed(1)} km`;
+  document.getElementById('cumPushups').textContent = `Month Total: ${mPush}`;
+  document.getElementById('cumStrength').textContent = `Month Total: ${mStr} sets`;
+  document.getElementById('cumInterview').textContent = `Month Total: ${mInt} sessions`;
+  document.getElementById('cumPsych').textContent = `Month Total: ${mPsy} sets`;
+
+  document.getElementById('interviewNotes').value = day.interviewNotes || '';
+  document.getElementById('othersNotes').value = day.othersNotes || '';
+
+  // Render Mocks
+  const mockList = document.getElementById('mockList');
+  const banner = document.getElementById('mockSummaryBanner');
+  if (!state.mocks.length) {
+    banner.textContent = 'No mock tests logged yet. Add your first mock score above.';
+    mockList.innerHTML = '';
+  } else {
+    const avgPct = (state.mocks.reduce((a, b) => a + b.pct, 0) / state.mocks.length).toFixed(1);
+    const best = state.mocks.reduce((a, b) => (b.pct > a.pct ? b : a), state.mocks[0]);
+    banner.innerHTML = `Total Mocks: <strong style="color:var(--text)">${state.mocks.length}</strong> | Avg Score: <strong style="color:var(--amber)">${avgPct}%</strong> | Best: <strong style="color:var(--green)">${best.scored}/${best.max} (${best.pct}%)</strong>`;
+
+    mockList.innerHTML = state.mocks.map(m => `
+      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:9px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:0.86rem;">${escapeHtml(m.name)}</strong>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge ${m.pct >= 75 ? 'b-AFSB' : 'b-EXAM'}">${m.scored} / ${m.max} (${m.pct}%)</span>
+            <button class="icon-btn" onclick="deleteMock('${m.id}')">✕</button>
+          </div>
+        </div>
+        <div style="font-size:0.73rem;color:var(--muted);margin-top:3px;">
+          Date: ${m.date} ${m.weak ? `• Weak Area: <span style="color:var(--amber)">${escapeHtml(m.weak)}</span>` : ''}
+        </div>
+        ${m.remarks ? `<div style="font-size:0.78rem;color:#cbd5e1;margin-top:5px;border-left:2px solid var(--primary);padding-left:7px;">${escapeHtml(m.remarks)}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  // Syllabus
+  const syl = document.getElementById('syllabusContainer');
+  syl.innerHTML = state.syllabus.map((s, idx) => `
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;">
+        <span>${escapeHtml(s.name)}</span>
+        <div class="stepper">
+          <button onclick="adjSyllabus(${idx}, -5)">−</button>
+          <span>${s.pct}%</span>
+          <button onclick="adjSyllabus(${idx}, 5)">+</button>
+        </div>
+      </div>
+      <div class="prog-wrap"><div class="prog-fill" style="width:${s.pct}%"></div></div>
+    </div>
+  `).join('');
+}
+
+/* TIMERS */
+let timerDuration = 15;
+let timerLoop = true;
+let timerEndTimestamp = null;
+let timerRemaining = 15;
+let timerInterval = null;
+let timerCycles = 0;
+
+function setTimerPreset(sec, label, loop, btn) {
+  pauseTimer();
+  timerDuration = sec;
+  timerRemaining = sec;
+  timerLoop = loop;
+  timerCycles = 0;
+  document.querySelectorAll('#view-timers .pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('timerModeLabel').textContent = label;
+  document.getElementById('timerCycleCount').textContent = 'Slides / Cycles Completed: 0';
+  updateTimerUI(sec);
+}
+
+function updateTimerUI(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+}
+
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+    osc.connect(ctx.destination);
+    osc.start();
+    setTimeout(() => { osc.stop(); ctx.close(); }, 180);
+  } catch (e) {}
+}
+
+function startTimer() {
+  if (timerInterval) return;
+  timerEndTimestamp = Date.now() + timerRemaining * 1000;
+  timerInterval = setInterval(() => {
+    const left = Math.ceil((timerEndTimestamp - Date.now()) / 1000);
+    if (left <= 0) {
+      beep();
+      timerCycles++;
+      document.getElementById('timerCycleCount').textContent = `Slides / Cycles Completed: ${timerCycles}`;
+      if (timerLoop) {
+        timerEndTimestamp = Date.now() + timerDuration * 1000;
+        updateTimerUI(timerDuration);
+      } else {
+        pauseTimer();
+        timerRemaining = timerDuration;
+        updateTimerUI(0);
+      }
+    } else {
+      timerRemaining = left;
+      updateTimerUI(left);
+    }
+  }, 250);
+}
+
+function pauseTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+function resetTimer() {
+  pauseTimer();
+  timerRemaining = timerDuration;
+  timerCycles = 0;
+  document.getElementById('timerCycleCount').textContent = 'Slides / Cycles Completed: 0';
+  updateTimerUI(timerDuration);
+}
+
+/* END-OF-DAY & END-OF-MONTH REPORTS */
+function openDailyReportModal() {
+  const day = ensureDay(selectedDate);
+  document.getElementById('dayReviewNote').value = day.reviewNote || '';
+  highlightRatingPills(day.rating || 0);
+  buildDailyReportText();
+  document.getElementById('dailyReportModal').classList.add('open');
+}
+
+function setDayRating(r) {
+  const day = ensureDay(selectedDate);
+  day.rating = r;
+  saveState();
+  highlightRatingPills(r);
+  buildDailyReportText();
+}
+
+function highlightRatingPills(r) {
+  document.querySelectorAll('#ratingPills .pill').forEach((p, idx) => {
+    p.classList.toggle('active', idx + 1 === r);
+  });
+}
+
+function buildDailyReportText() {
+  const day = ensureDay(selectedDate);
+  const total = day.tasks.length;
+  const done = day.tasks.filter(t => t.done).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+
+  const byCat = {};
+  ['AFSB', 'EXAM', 'CHORES', 'LAB', 'OTHERS'].forEach(c => {
+    const items = day.tasks.filter(t => t.cat === c);
+    const d = items.filter(t => t.done).length;
+    byCat[c] = `${d}/${items.length}`;
+  });
+
+  const dayMocks = state.mocks.filter(m => m.date === selectedDate);
+  const mockLines = dayMocks.length
+    ? dayMocks.map(m => `  - ${m.name}: ${m.scored}/${m.max} (${m.pct}%)${m.remarks ? ' | ' + m.remarks : ''}`).join('\n')
+    : '  - None logged today';
+
+  const m = day.metrics || {};
+  const text = [
+    `=== END-OF-DAY EQUALISATION REPORT (${selectedDate}) ===`,
+    `Overall Execution: ${done}/${total} tasks (${pct}%) | Discipline Rating: ${day.rating || '-'}/5`,
+    `Pillar Split: AFSB ${byCat.AFSB} | Exam ${byCat.EXAM} | Chores (Cleaning/Kolam) ${byCat.CHORES} | Lab ${byCat.LAB} | Others ${byCat.OTHERS}`,
+    `AFSB Output: Run ${m.runKm || 0}km | Pushups ${m.pushups || 0} | Strength ${m.strengthSets || 0} sets | Interview ${m.interviewDrills || 0} | Psych ${m.psychSets || 0}`,
+    `Mock Tests Today:\n${mockLines}`,
+    day.interviewNotes ? `Interview/PIQ Notes: ${day.interviewNotes}` : '',
+    day.othersNotes ? `Other Projects Notes: ${day.othersNotes}` : '',
+    `Debrief Note: ${document.getElementById('dayReviewNote').value || day.reviewNote || 'N/A'}`
+  ].filter(Boolean).join('\n');
+
+  document.getElementById('dailySummaryStats').innerHTML = `Completed <strong>${done}/${total} (${pct}%)</strong> • Chores: <strong>${byCat.CHORES}</strong> • AFSB: <strong>${byCat.AFSB}</strong> • Exam: <strong>${byCat.EXAM}</strong>`;
+  document.getElementById('dailyTextReport').textContent = text;
+}
+
+function saveDailyReview() {
+  const day = ensureDay(selectedDate);
+  day.reviewNote = document.getElementById('dayReviewNote').value.trim();
+  saveState();
+  buildDailyReportText();
+  closeModal('dailyReportModal');
+  renderAll();
+}
+
+function renderMonthlyReport() {
+  const picker = document.getElementById('reportMonthPicker');
+  if (!picker.value) picker.value = selectedDate.slice(0, 7);
+  const ym = picker.value;
+
+  const dayKeys = Object.keys(state.days).filter(d => d.startsWith(ym)).sort();
+  let totalTasks = 0, doneTasks = 0, ratingSum = 0, ratingCount = 0;
+  let mRun = 0, mPush = 0, mStr = 0, mInt = 0, mPsy = 0;
+  const catStats = { AFSB: [0,0], EXAM: [0,0], CHORES: [0,0], LAB: [0,0], OTHERS: [0,0] };
+  const shiftStats = { 1: [0,0], 2: [0,0], 3: [0,0], 4: [0,0] };
+
+  dayKeys.forEach(dk => {
+    const rec = state.days[dk];
+    rec.tasks.forEach(t => {
+      totalTasks++;
+      if (t.done) doneTasks++;
+      if (catStats[t.cat]) {
+        catStats[t.cat][1]++;
+        if (t.done) catStats[t.cat][0]++;
+      }
+      if (shiftStats[t.shift]) {
+        shiftStats[t.shift][1]++;
+        if (t.done) shiftStats[t.shift][0]++;
+      }
+    });
+    if (rec.rating > 0) { ratingSum += rec.rating; ratingCount++; }
+    const m = rec.metrics || {};
+    mRun += (m.runKm || 0);
+    mPush += (m.pushups || 0);
+    mStr += (m.strengthSets || 0);
+    mInt += (m.interviewDrills || 0);
+    mPsy += (m.psychSets || 0);
+  });
+
+  const avgExec = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+  const avgRating = ratingCount ? (ratingSum / ratingCount).toFixed(1) : '-';
+  const monthMocks = state.mocks.filter(m => m.date.startsWith(ym));
+  const avgMockPct = monthMocks.length ? (monthMocks.reduce((a, b) => a + b.pct, 0) / monthMocks.length).toFixed(1) + '%' : 'N/A';
+
+  document.getElementById('monthlyStatsGrid').innerHTML = `
+    <div class="tele-card"><div class="tele-val" style="color:var(--green)">${avgExec}%</div><div class="tele-lbl">Avg Execution</div></div>
+    <div class="tele-card"><div class="tele-val" style="color:var(--amber)">${dayKeys.length}d</div><div class="tele-lbl">Days Active</div></div>
+    <div class="tele-card"><div class="tele-val" style="color:var(--primary)">${avgMockPct}</div><div class="tele-lbl">Mock Avg (${monthMocks.length})</div></div>
+  `;
+
+  const pctStr = ([d, t]) => t ? `${d}/${t} (${Math.round((d/t)*100)}%)` : '0/0';
+  document.getElementById('monthlyBreakdown').innerHTML = `
+    <div style="margin-bottom:6px;"><strong>Pillar Execution:</strong> AFSB ${pctStr(catStats.AFSB)} • Exam ${pctStr(catStats.EXAM)} • Chores ${pctStr(catStats.CHORES)} • Lab ${pctStr(catStats.LAB)} • Others ${pctStr(catStats.OTHERS)}</div>
+    <div><strong>Shift Reliability:</strong> 4–8:30AM ${pctStr(shiftStats[1])} • 9–5 Lab ${pctStr(shiftStats[2])} • 5–8:30PM ${pctStr(shiftStats[3])} • 8:30–10PM ${pctStr(shiftStats[4])}</div>
+  `;
+
+  // Heatmap
+  const [y, mNum] = ym.split('-').map(Number);
+  const daysInMonth = new Date(y, mNum, 0).getDate();
+  const hm = document.getElementById('monthHeatmap');
+  hm.innerHTML = '';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${ym}-${String(d).padStart(2, '0')}`;
+    const rec = state.days[ds];
+    const cell = document.createElement('div');
+    cell.className = 'hm-cell';
+    let pLabel = '-';
+    if (rec && rec.tasks.length) {
+      const p = Math.round((rec.tasks.filter(x => x.done).length / rec.tasks.length) * 100);
+      pLabel = p + '%';
+      if (p >= 80) cell.classList.add('hm-high');
+      else if (p >= 50) cell.classList.add('hm-mid');
+      else if (p > 0) cell.classList.add('hm-low');
+    }
+    cell.innerHTML = `<span>${d}</span><span style="font-size:0.6rem;opacity:0.85;">${pLabel}</span>`;
+    cell.onclick = () => {
+      selectedDate = ds;
+      switchTab('routine', document.querySelectorAll('.tab-btn')[0]);
+      renderAll();
+    };
+    hm.appendChild(cell);
+  }
+
+  const mockSummaryLines = monthMocks.length
+    ? monthMocks.map(mk => `  - [${mk.date}] ${mk.name}: ${mk.scored}/${mk.max} (${mk.pct}%)${mk.remarks ? ' — ' + mk.remarks : ''}`).join('\n')
+    : '  - No mocks recorded in this month';
+
+  const reportTxt = [
+    `================================================`,
+    `MISSION CONTROL — MONTHLY DOSSIER (${ym})`,
+    `================================================`,
+    `Active Days Logged: ${dayKeys.length}/${daysInMonth} | Avg Task Completion: ${avgExec}% | Avg Discipline: ${avgRating}/5`,
+    ``,
+    `[1] PILLAR PERFORMANCE`,
+    `  - AFSB Prep: ${pctStr(catStats.AFSB)}`,
+    `  - Govt Exam Prep: ${pctStr(catStats.EXAM)}`,
+    `  - House Chores (Cleaning, Kolam, Reset): ${pctStr(catStats.CHORES)}`,
+    `  - 9–5 Lab Work: ${pctStr(catStats.LAB)}`,
+    `  - Others / Personal Growth: ${pctStr(catStats.OTHERS)}`,
+    ``,
+    `[2] AFSB CUMULATIVE OUTPUT`,
+    `  - Running: ${mRun.toFixed(1)} km | Push-ups: ${mPush} | Strength Sets: ${mStr}`,
+    `  - Mock Interview / PIQ Drills: ${mInt} | Psych Sets (TAT/WAT/SRT): ${mPsy}`,
+    ``,
+    `[3] MOCK TEST SCORES & REMARKS (${monthMocks.length} Tests | Avg: ${avgMockPct})`,
+    mockSummaryLines
+  ].join('\n');
+
+  document.getElementById('monthlyTextReport').textContent = reportTxt;
+}
+
+function copyText(elId) {
+  const txt = document.getElementById(elId).textContent;
+  navigator.clipboard.writeText(txt).then(() => alert('Report copied to clipboard!'));
+}
+
+function downloadMonthlyTxt() {
+  const ym = document.getElementById('reportMonthPicker').value || selectedDate.slice(0, 7);
+  const txt = document.getElementById('monthlyTextReport').textContent;
+  const blob = new Blob([txt], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Mission_Control_Report_${ym}.txt`;
+  a.click();
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `mission_control_backup_${getTodayStr()}.json`;
+  a.click();
+}
+
+function importJSON(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && parsed.days && parsed.template) {
+        state = parsed;
+        saveState();
+        renderAll();
+        alert('Backup restored successfully!');
+      } else {
+        alert('Invalid backup file.');
+      }
+    } catch (err) {
+      alert('Failed to read JSON file.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+// Appearance: theme preference is stored separately from tracker data.
+const THEME_KEY = 'mission_control_theme_v1';
+function applyTheme(theme) {
+  const chosen = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = chosen;
+  const toggle = document.getElementById('themeToggle');
+  if (toggle) {
+    toggle.textContent = chosen === 'dark' ? '☀ Light' : '☾ Dark';
+    toggle.setAttribute('aria-label', chosen === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', chosen === 'dark' ? '#111827' : '#f5f7fb');
+}
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  applyTheme(next);
+}
+(function initTheme() {
+  let saved = 'dark';
+  try { saved = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
+  applyTheme(saved);
+})();
+
+// Init
+renderAll();
+</script>
+</body>
+</html>
