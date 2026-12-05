@@ -1,0 +1,14 @@
+{
+  "name": "mission-control-tracker",
+  "version": "2.0.0",
+  "description": "Minimal, responsive offline routine, AFSB and government exam tracker with light and dark themes",
+  "private": true,
+  "scripts": {
+    "build": "echo 'Static offline web bundle ready'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}
